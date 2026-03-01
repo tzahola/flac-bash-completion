@@ -1,0 +1,121 @@
+_metaflac()
+{
+    local cur prev
+    COMPREPLY=()
+    cur="${COMP_WORDS[COMP_CWORD]}"
+    prev="${COMP_WORDS[COMP_CWORD-1]}"
+
+    case $prev in
+        -o|--output-name)
+            mapfile -t COMPREPLY < <(compgen -f -- "$cur")
+            return
+            ;;
+        --show-tag|--remove-tag|--remove-first-tag)
+            COMPREPLY=($(compgen -W '
+                TITLE ARTIST ALBUM ALBUMARTIST DATE TRACKNUMBER TRACKTOTAL
+                DISCNUMBER DISCTOTAL GENRE COMPOSER PERFORMER COMMENT
+                DESCRIPTION COPYRIGHT LICENSE ORGANIZATION LOCATION CONTACT
+                ISRC ENCODER REPLAYGAIN_TRACK_GAIN REPLAYGAIN_TRACK_PEAK
+                REPLAYGAIN_ALBUM_GAIN REPLAYGAIN_ALBUM_PEAK CUESHEET LYRICS
+                UNSYNCEDLYRICS
+            ' -- "$cur"))
+            return
+            ;;
+        --remove-all-tags-except)
+            return
+            ;;
+        --set-tag|--set-tag-from-file)
+            return
+            ;;
+        --import-tags-from|--export-tags-to|--export-picture-to)
+            mapfile -t COMPREPLY < <(compgen -f -- "$cur")
+            return
+            ;;
+        --import-cuesheet-from|--export-cuesheet-to)
+            mapfile -t COMPREPLY < <(compgen -f -- "$cur")
+            return
+            ;;
+        --import-picture-from)
+            mapfile -t COMPREPLY < <(compgen -f -- "$cur")
+            return
+            ;;
+        --add-seekpoint|--add-padding)
+            return
+            ;;
+        --block-number)
+            return
+            ;;
+        --block-type|--except-block-type)
+            COMPREPLY=($(compgen -W '
+                STREAMINFO PADDING APPLICATION SEEKTABLE VORBIS_COMMENT
+                PICTURE CUESHEET
+            ' -- "$cur"))
+            return
+            ;;
+        --data-format)
+            COMPREPLY=($(compgen -W 'binary binary-headerless text' -- "$cur"))
+            return
+            ;;
+        --application-data-format)
+            COMPREPLY=($(compgen -W 'hexdump text' -- "$cur"))
+            return
+            ;;
+    esac
+
+    if [[ $cur == -* ]]; then
+        COMPREPLY=($(compgen -W '
+            --version
+            -o --output-name
+            --preserve-modtime
+            --with-filename
+            --no-filename
+            --no-utf8-convert
+            --dont-use-padding
+            --show-md5sum
+            --show-min-blocksize
+            --show-max-blocksize
+            --show-min-framesize
+            --show-max-framesize
+            --show-sample-rate
+            --show-channels
+            --show-bps
+            --show-total-samples
+            --show-vendor-tag
+            --show-tag
+            --show-all-tags
+            --remove-tag
+            --remove-first-tag
+            --remove-all-tags
+            --remove-all-tags-except
+            --set-tag
+            --set-tag-from-file
+            --import-tags-from
+            --export-tags-to
+            --import-cuesheet-from
+            --export-cuesheet-to
+            --import-picture-from
+            --export-picture-to
+            --add-replay-gain
+            --scan-replay-gain
+            --remove-replay-gain
+            --add-seekpoint
+            --add-padding
+            --no-cued-seekpoints
+            --list
+            --block-number
+            --block-type
+            --except-block-type
+            --data-format
+            --application-data-format
+            --append
+            --remove
+            --remove-all
+            --merge-padding
+            --sort-padding
+        ' -- "$cur"))
+        return
+    fi
+
+    mapfile -t COMPREPLY < <(compgen -f -- "$cur")
+}
+complete -o filenames -F _metaflac metaflac

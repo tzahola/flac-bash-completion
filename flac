@@ -1,0 +1,156 @@
+_flac()
+{
+    local cur prev
+    COMPREPLY=()
+    cur="${COMP_WORDS[COMP_CWORD]}"
+    prev="${COMP_WORDS[COMP_CWORD-1]}"
+
+    case $prev in
+        -o|--output-name|--cuesheet)
+            mapfile -t COMPREPLY < <(compgen -f -- "$cur")
+            return
+            ;;
+        --output-prefix)
+            return
+            ;;
+        --skip|--until|--cue)
+            return
+            ;;
+        -b|--blocksize|-l|--max-lpc-order|-q|--qlp-coeff-precision|\
+        -P|--padding|-j|--threads|--input-size|--channels|--bps|\
+        --sample-rate|--serial-number)
+            return
+            ;;
+        -r|--rice-partition-order)
+            return
+            ;;
+        -A|--apodization)
+            COMPREPLY=($(compgen -W '
+                bartlett bartlett_hann blackman blackman_harris_4term_92db
+                connes flattop gauss hamming hann kaiser_bessel nuttall
+                rectangle triangle tukey partial_tukey punchout_tukey
+                subdivide_tukey welch
+            ' -- "$cur"))
+            return
+            ;;
+        -S|--seekpoint)
+            return
+            ;;
+        -T|--tag|--tag-from-file)
+            return
+            ;;
+        --picture)
+            mapfile -t COMPREPLY < <(compgen -f -- "$cur")
+            return
+            ;;
+        --sign)
+            COMPREPLY=($(compgen -W 'signed unsigned' -- "$cur"))
+            return
+            ;;
+        --endian)
+            COMPREPLY=($(compgen -W 'big little' -- "$cur"))
+            return
+            ;;
+    esac
+
+    if [[ $cur == -* ]]; then
+        COMPREPLY=($(compgen -W '
+            -v --version
+            -h --help
+            -d --decode
+            -t --test
+            -a --analyze
+            -c --stdout
+            -f --force
+            --delete-input-file
+            -o --output-name
+            --output-prefix
+            --preserve-modtime
+            --keep-foreign-metadata
+            --keep-foreign-metadata-if-present
+            --skip
+            --until
+            --no-utf8-convert
+            -s --silent
+            --totally-silent
+            -w --warnings-as-errors
+            -F --decode-through-errors
+            --cue
+            --decode-chained-stream
+            -V --verify
+            -0 --compression-level-0 --fast
+            -1 --compression-level-1
+            -2 --compression-level-2
+            -3 --compression-level-3
+            -4 --compression-level-4
+            -5 --compression-level-5
+            -6 --compression-level-6
+            -7 --compression-level-7
+            -8 --compression-level-8 --best
+            -l --max-lpc-order
+            -b --blocksize
+            -m --mid-side
+            -M --adaptive-mid-side
+            -r --rice-partition-order
+            -A --apodization
+            -e --exhaustive-model-search
+            -q --qlp-coeff-precision
+            -p --qlp-coeff-precision-search
+            --lax
+            --limit-min-bitrate
+            -j --threads
+            --ignore-chunk-sizes
+            --replay-gain
+            --cuesheet
+            --picture
+            -T --tag
+            --tag-from-file
+            -S --seekpoint
+            -P --padding
+            --ogg
+            --serial-number
+            --force-aiff-format
+            --force-rf64-format
+            --force-wave64-format
+            --force-legacy-wave-format
+            --force-extensible-wave-format
+            --force-aiff-c-none-format
+            --force-aiff-c-sowt-format
+            --force-raw-format
+            --sign
+            --endian
+            --channels
+            --bps
+            --sample-rate
+            --input-size
+            --residual-text
+            --residual-gnuplot
+            --no-adaptive-mid-side
+            --no-cued-seekpoints
+            --no-decode-through-errors
+            --no-delete-input-file
+            --no-error-on-compression-fail
+            --no-force
+            --no-preserve-modtime
+            --no-keep-foreign-metadata
+            --no-exhaustive-model-search
+            --no-ignore-chunk-sizes
+            --no-lax
+            --no-mid-side
+            --no-ogg
+            --no-padding
+            --no-qlp-coeff-prec-search
+            --no-replay-gain
+            --no-residual-gnuplot
+            --no-residual-text
+            --no-seektable
+            --no-silent
+            --no-verify
+            --no-warnings-as-errors
+        ' -- "$cur"))
+        return
+    fi
+
+    mapfile -t COMPREPLY < <(compgen -f -- "$cur")
+}
+complete -o filenames -F _flac flac
